@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="578" viewBox="0 0 820 578" role="img" aria-label="SM120 FP8 Dense MQA Logits SMEM layout, 3-step ablation, and paired cold-L2 speedups">
+<defs><marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/></marker><marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0b6b50"/></marker><marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker><marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/></marker></defs>
+<rect x="0.5" y="0.5" width="819" height="577" fill="#ffffff" rx="10" stroke="#d0d7de"/>
+<text x="18" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2328" font-weight="700">SM120 FP8 Dense MQA Logits: 3× Q Packing, Split-KV &amp; Hoisted MMA</text>
+<text x="18" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.2" fill="#57606a">RTX PRO 6000 (SM120, 188 SMs) · CUDA 13.0 · D = 128, fp32 · paired A/B/B/A cold-L2 · ptxas: 0 B spills (232 math / 40 TMA)</text>
+<rect x="18.0" y="56" width="284.6" height="23" fill="#ecfdf5" rx="5" stroke="#a7f3d0"/>
+<text x="160.3" y="70.825" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" fill="#065f46" font-weight="700" text-anchor="middle">Full [0, KV) H∈{32,64}: 1.07×–1.37× (up to 662.8 TF)</text>
+<rect x="310.6" y="56" width="233.1" height="23" fill="#ecfdf5" rx="5" stroke="#a7f3d0"/>
+<text x="427.15000000000003" y="70.79" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.4" fill="#065f46" font-weight="700" text-anchor="middle">Ragged zero-work skip: 3.61×–4.22×</text>
+<rect x="551.7" y="56" width="250.3" height="23" fill="#eff6ff" rx="5" stroke="#bfdbfe"/>
+<text x="676.85" y="70.79" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.4" fill="#1e40af" font-weight="700" text-anchor="middle">SMEM: 82.65 KiB (84,632 B) · H=16: 0.99×–1.01×</text>
+<rect x="18" y="90" width="482" height="152" fill="#f8fafc" rx="8" stroke="#e2e8f0"/>
+<text x="30" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.9" fill="#1f2328" font-weight="700">Byte-Exact SMEM Layout (D = 128, H = 32) — Reorder Preserves 1,024 B Swizzle</text>
+<text x="30" y="122" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.6" fill="#57606a">Moving smem_kv before 1,536 B weights preserves TMA swizzle alignment (+68 B total)</text>
+<text x="30" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#475569" font-weight="700">nv_dev (2Q / 3KV): 84,564 B (82.58 KiB)</text>
+<rect x="30" y="149" width="136.7" height="18" fill="#cbd5e1" rx="2.5" stroke="#64748b" stroke-width="0.8"/>
+<text x="98.35" y="161.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" fill="#1f2328" font-weight="600" text-anchor="middle">smem_q 2Q (32 KiB)</text>
+<rect x="168.2" y="149" width="16" height="18" fill="#fef3c7" rx="2" stroke="#d97706" stroke-width="0.8"/>
+<text x="176.2" y="161.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#92400e" font-weight="700" text-anchor="middle">W</text>
+<rect x="185.7" y="149" width="205.1" height="18" fill="#e2e8f0" rx="2.5" stroke="#64748b" stroke-width="0.8"/>
+<text x="288.25" y="161.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" fill="#1f2328" font-weight="600" text-anchor="middle">smem_kv 3KV (48 KiB)</text>
+<text x="30" y="187" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#065f46" font-weight="700">This PR (1Q×3 / 2KV): 84,632 B (82.65 KiB)</text>
+<rect x="30" y="192" width="205.1" height="18" fill="#0b6b50" rx="2.5"/>
+<text x="132.55" y="204.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" fill="#ffffff" font-weight="700" text-anchor="middle">smem_q 1Q×3 packed (48 KiB)</text>
+<rect x="236.6" y="192" width="136.7" height="18" fill="#a7f3d0" rx="2.5" stroke="#158062" stroke-width="0.8"/>
+<text x="304.95" y="204.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" fill="#064e3b" font-weight="600" text-anchor="middle">smem_kv 2KV (32 KiB)</text>
+<rect x="374.79999999999995" y="192" width="26" height="18" fill="#fef3c7" rx="2" stroke="#d97706" stroke-width="0.8"/>
+<text x="387.79999999999995" y="204.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.6" fill="#92400e" font-weight="700" text-anchor="middle">W+s</text>
+<line x1="453.0" y1="145" x2="453.0" y2="222" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3.5,2.5"/>
+<text x="453.0" y="234" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.3" fill="#b91c1c" font-weight="700" text-anchor="end">SM120 cap: 101,376 B (16.3 KiB headroom)</text>
+<rect x="510" y="90" width="292" height="152" fill="#ecfdf5" rx="8" stroke="#a7f3d0"/>
+<text x="522" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.0" fill="#065f46" font-weight="700">Guarded Dispatch &amp; Zero-Work Skip</text>
+<rect x="520" y="116" width="272" height="35" fill="#ffffff" rx="5" stroke="#6ee7b7"/>
+<text x="528" y="129.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.6" fill="#065f46" font-weight="700">3× Q Guard</text>
+<text x="784" y="129.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#334155" font-weight="600" text-anchor="end">H≥32 · Q≥3·BQ · span_k≥16k</text>
+<text x="528" y="143.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.2" fill="#475569">Short KV stays 2Q/3KV (1.00× at KV ≤ 512)</text>
+<rect x="520" y="156" width="272" height="35" fill="#ffffff" rx="5" stroke="#6ee7b7"/>
+<text x="528" y="169.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.6" fill="#065f46" font-weight="700">1D Split-KV</text>
+<text x="784" y="169.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#334155" font-weight="600" text-anchor="end">split_cap ≥ 16 (span_k ≥ 65,536)</text>
+<text x="528" y="183.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.2" fill="#475569">num_kv_blocks==0 skips Q-TMA &amp; barriers</text>
+<rect x="520" y="196" width="272" height="35" fill="#0b6b50" rx="5" stroke="#0b6b50"/>
+<text x="528" y="209.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.6" fill="#ffffff" font-weight="700">MMA + Epilogue</text>
+<text x="784" y="209.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#d1fae5" font-weight="600" text-anchor="end">Hoist a_frags[kKSteps][4] across Q</text>
+<text x="528" y="223.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.2" fill="#d1fae5">Lanes 0..15 __shfl_sync + __stcs</text>
+<rect x="18" y="254" width="420" height="270" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="30" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.4" fill="#1f2328" font-weight="700">3-Step Ablation: split_cap=16 vs Packing + Hoist + __stcs</text>
+<rect x="30" y="281" width="10" height="7" fill="#cbd5e1" rx="1.5" stroke="#94a3b8" stroke-width="0.6"/>
+<text x="44" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#475569">nv_dev</text>
+<rect x="96" y="281" width="10" height="7" fill="#f59e0b" rx="1.5" stroke="#d97706" stroke-width="0.6"/>
+<text x="110" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#92400e" font-weight="600">+split16 only</text>
+<rect x="192" y="281" width="10" height="7" fill="#0b6b50" rx="1.5"/>
+<text x="206" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#065f46" font-weight="700">Full #584 (q_mult=3 + hoist + __stcs)</text>
+<text x="32" y="311.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#1f2328" font-weight="700">H=32 Q=512  262k</text>
+<rect x="142" y="301" width="152.0" height="8" fill="#cbd5e1" rx="1.8" stroke="#94a3b8" stroke-width="0.5"/>
+<rect x="142" y="310.5" width="132.2" height="8" fill="#f59e0b" rx="1.8" stroke="#d97706" stroke-width="0.5"/>
+<rect x="142" y="320" width="118.6" height="8.5" fill="#0b6b50" rx="1.8"/>
+<text x="302" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#334155">2.14 → 1.86 → 1.67 ms</text>
+<rect x="302" y="314.5" width="62" height="14.5" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="333.0" y="324.48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#92400e" font-weight="700" text-anchor="middle">s16 1.15×</text>
+<rect x="368" y="314.5" width="58" height="14.5" fill="#158062" rx="3" stroke="#0f664d"/>
+<text x="397.0" y="324.515" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#ffffff" font-weight="700" text-anchor="middle">all 1.28×</text>
+<rect x="26" y="333" width="404" height="34" fill="#f8fafc" rx="4"/>
+<text x="32" y="347.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#1f2328" font-weight="700">H=32 Q=1024 262k</text>
+<rect x="142" y="337" width="152.0" height="8" fill="#cbd5e1" rx="1.8" stroke="#94a3b8" stroke-width="0.5"/>
+<rect x="142" y="346.5" width="141.4" height="8" fill="#f59e0b" rx="1.8" stroke="#d97706" stroke-width="0.5"/>
+<rect x="142" y="356" width="106.4" height="8.5" fill="#0b6b50" rx="1.8"/>
+<text x="302" y="346" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#334155">5.88 → 5.47 → 4.12 ms</text>
+<rect x="302" y="350.5" width="62" height="14.5" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="333.0" y="360.48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#92400e" font-weight="700" text-anchor="middle">s16 1.07×</text>
+<rect x="368" y="350.5" width="58" height="14.5" fill="#158062" rx="3" stroke="#0f664d"/>
+<text x="397.0" y="360.515" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#ffffff" font-weight="700" text-anchor="middle">all 1.43×</text>
+<text x="32" y="383.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#1f2328" font-weight="700">H=32 Q=1504 262k</text>
+<rect x="32" y="387.5" width="72" height="13" fill="#eff6ff" rx="3" stroke="#bfdbfe"/>
+<text x="68.0" y="396.66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="7.6" fill="#1e40af" font-weight="700" text-anchor="middle">wave-aligned</text>
+<rect x="142" y="373" width="149.2" height="8" fill="#cbd5e1" rx="1.8" stroke="#94a3b8" stroke-width="0.5"/>
+<rect x="142" y="382.5" width="152.0" height="8" fill="#f59e0b" rx="1.8" stroke="#d97706" stroke-width="0.5"/>
+<rect x="142" y="392" width="133.9" height="8.5" fill="#0b6b50" rx="1.8"/>
+<text x="302" y="382" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#334155">7.66 → 7.80 → 6.87 ms</text>
+<rect x="302" y="386.5" width="62" height="14.5" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="333.0" y="396.48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#92400e" font-weight="700" text-anchor="middle">s16 0.98×</text>
+<rect x="368" y="386.5" width="58" height="14.5" fill="#a7f3d0" rx="3" stroke="#6ee7b7"/>
+<text x="397.0" y="396.515" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#064e3b" font-weight="700" text-anchor="middle">all 1.11×</text>
+<rect x="26" y="405" width="404" height="34" fill="#f8fafc" rx="4"/>
+<text x="32" y="419.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#1f2328" font-weight="700">H=32 Q=512  1M</text>
+<rect x="32" y="423.5" width="72" height="13" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="68.0" y="432.66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="7.6" fill="#92400e" font-weight="700" text-anchor="middle">&gt;L2 (138 MB)</text>
+<rect x="142" y="409" width="152.0" height="8" fill="#cbd5e1" rx="1.8" stroke="#94a3b8" stroke-width="0.5"/>
+<rect x="142" y="418.5" width="138.8" height="8" fill="#f59e0b" rx="1.8" stroke="#d97706" stroke-width="0.5"/>
+<rect x="142" y="428" width="124.6" height="8.5" fill="#0b6b50" rx="1.8"/>
+<text x="302" y="418" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#334155">11.81 → 10.79 → 9.68 ms</text>
+<rect x="302" y="422.5" width="62" height="14.5" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="333.0" y="432.48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#92400e" font-weight="700" text-anchor="middle">s16 1.10×</text>
+<rect x="368" y="422.5" width="58" height="14.5" fill="#a7f3d0" rx="3" stroke="#6ee7b7"/>
+<text x="397.0" y="432.515" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#064e3b" font-weight="700" text-anchor="middle">all 1.22×</text>
+<text x="32" y="455.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#1f2328" font-weight="700">H=64 Q=512  262k</text>
+<rect x="32" y="459.5" width="72" height="13" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="68.0" y="468.66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="7.6" fill="#92400e" font-weight="700" text-anchor="middle">wave-tail</text>
+<rect x="142" y="445" width="152.0" height="8" fill="#cbd5e1" rx="1.8" stroke="#94a3b8" stroke-width="0.5"/>
+<rect x="142" y="454.5" width="94.7" height="8" fill="#f59e0b" rx="1.8" stroke="#d97706" stroke-width="0.5"/>
+<rect x="142" y="464" width="124.8" height="8.5" fill="#0b6b50" rx="1.8"/>
+<text x="302" y="454" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#334155">5.52 → 3.44 → 4.53 ms</text>
+<rect x="302" y="458.5" width="62" height="14.5" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="333.0" y="468.48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#92400e" font-weight="700" text-anchor="middle">s16 1.61×</text>
+<rect x="368" y="458.5" width="58" height="14.5" fill="#a7f3d0" rx="3" stroke="#6ee7b7"/>
+<text x="397.0" y="468.515" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#064e3b" font-weight="700" text-anchor="middle">all 1.22×</text>
+<rect x="26" y="477" width="404" height="34" fill="#f8fafc" rx="4"/>
+<text x="32" y="491.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#1f2328" font-weight="700">H=64 Q=1504 262k</text>
+<rect x="32" y="495.5" width="72" height="13" fill="#eff6ff" rx="3" stroke="#bfdbfe"/>
+<text x="68.0" y="504.66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="7.6" fill="#1e40af" font-weight="700" text-anchor="middle">wave-aligned</text>
+<rect x="142" y="481" width="151.7" height="8" fill="#cbd5e1" rx="1.8" stroke="#94a3b8" stroke-width="0.5"/>
+<rect x="142" y="490.5" width="152.0" height="8" fill="#f59e0b" rx="1.8" stroke="#d97706" stroke-width="0.5"/>
+<rect x="142" y="500" width="142.6" height="8.5" fill="#0b6b50" rx="1.8"/>
+<text x="302" y="490" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#334155">14.25 → 14.27 → 13.39 ms</text>
+<rect x="302" y="494.5" width="62" height="14.5" fill="#fffbeb" rx="3" stroke="#fde68a"/>
+<text x="333.0" y="504.48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" fill="#92400e" font-weight="700" text-anchor="middle">s16 1.00×</text>
+<rect x="368" y="494.5" width="58" height="14.5" fill="#ecfdf5" rx="3" stroke="#a7f3d0"/>
+<text x="397.0" y="504.515" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.9" fill="#065f46" font-weight="700" text-anchor="middle">all 1.06×</text>
+<rect x="448" y="254" width="354" height="270" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="460" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.4" fill="#1f2328" font-weight="700">Paired A/B/B/A Highlights (3-Decimal Cold-L2)</text>
+<rect x="456" y="281" width="338" height="18" fill="#f8fafc" rx="3.5" stroke="#e2e8f0"/>
+<text x="463" y="293" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#475569" font-weight="700">Workload</text>
+<text x="650" y="293" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#475569" font-weight="700" text-anchor="end">nv_dev → PR (ms)</text>
+<text x="725" y="293" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#475569" font-weight="700" text-anchor="end">PR TF</text>
+<text x="786" y="293" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#475569" font-weight="700" text-anchor="end">Gain</text>
+<text x="463" y="315.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Full H=32 Q=512 262k</text>
+<text x="650" y="315.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">2.134 → 1.659</text>
+<text x="725" y="315.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">662.8</text>
+<rect x="735" y="304.5" width="55" height="16" fill="#158062" rx="3.5" stroke="#0f664d"/>
+<text x="762.5" y="315.405" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#ffffff" font-weight="700" text-anchor="middle">1.29×</text>
+<rect x="456" y="323.6" width="338" height="20.5" fill="#f8fafc" rx="3"/>
+<text x="463" y="337.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Full H=32 Q=1024 262k</text>
+<text x="650" y="337.1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">5.800 → 4.236</text>
+<text x="725" y="337.1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">521.0</text>
+<rect x="735" y="326.1" width="55" height="16" fill="#158062" rx="3.5" stroke="#0f664d"/>
+<text x="762.5" y="337.005" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#ffffff" font-weight="700" text-anchor="middle">1.37×</text>
+<text x="463" y="358.7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Full H=32 Q=1504 262k</text>
+<text x="650" y="358.7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">7.660 → 6.755</text>
+<text x="725" y="358.7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">478.2</text>
+<rect x="735" y="347.7" width="55" height="16" fill="#a7f3d0" rx="3.5" stroke="#6ee7b7"/>
+<text x="762.5" y="358.60499999999996" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#064e3b" font-weight="700" text-anchor="middle">1.13×</text>
+<rect x="456" y="366.8" width="338" height="20.5" fill="#f8fafc" rx="3"/>
+<text x="463" y="380.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Full H=32 Q=512 1M</text>
+<text x="650" y="380.3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">11.778 → 9.654</text>
+<text x="725" y="380.3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">455.6</text>
+<rect x="735" y="369.3" width="55" height="16" fill="#a7f3d0" rx="3.5" stroke="#6ee7b7"/>
+<text x="762.5" y="380.205" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#064e3b" font-weight="700" text-anchor="middle">1.22×</text>
+<text x="463" y="401.9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Full H=64 Q=512 262k</text>
+<text x="650" y="401.9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">4.903 → 3.783</text>
+<text x="725" y="401.9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">595.9</text>
+<rect x="735" y="390.9" width="55" height="16" fill="#158062" rx="3.5" stroke="#0f664d"/>
+<text x="762.5" y="401.80499999999995" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#ffffff" font-weight="700" text-anchor="middle">1.30×</text>
+<rect x="456" y="410.0" width="338" height="20.5" fill="#f8fafc" rx="3"/>
+<text x="463" y="423.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Causal H=32 Q=1024</text>
+<text x="650" y="423.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">5.473 → 4.338</text>
+<text x="725" y="423.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">506.1</text>
+<rect x="735" y="412.5" width="55" height="16" fill="#158062" rx="3.5" stroke="#0f664d"/>
+<text x="762.5" y="423.405" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#ffffff" font-weight="700" text-anchor="middle">1.26×</text>
+<text x="463" y="445.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Causal H=64 Q=1024</text>
+<text x="650" y="445.1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">9.907 → 9.045</text>
+<text x="725" y="445.1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">485.3</text>
+<rect x="735" y="434.1" width="55" height="16" fill="#a7f3d0" rx="3.5" stroke="#6ee7b7"/>
+<text x="762.5" y="445.005" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#064e3b" font-weight="700" text-anchor="middle">1.10×</text>
+<rect x="456" y="453.20000000000005" width="338" height="20.5" fill="#f8fafc" rx="3"/>
+<text x="463" y="466.70000000000005" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#065f46" font-weight="700">Ragged H=32 (10%/90%)</text>
+<text x="650" y="466.70000000000005" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">1.951 → 0.462</text>
+<text x="725" y="466.70000000000005" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">241.3</text>
+<rect x="735" y="455.70000000000005" width="55" height="16" fill="#065f46" rx="3.5" stroke="#064e3b"/>
+<text x="762.5" y="466.605" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#ffffff" font-weight="700" text-anchor="middle">4.22×</text>
+<text x="463" y="488.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#065f46" font-weight="700">Ragged H=64 (10%/90%)</text>
+<text x="650" y="488.3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">1.976 → 0.547</text>
+<text x="725" y="488.3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">407.7</text>
+<rect x="735" y="477.3" width="55" height="16" fill="#065f46" rx="3.5" stroke="#064e3b"/>
+<text x="762.5" y="488.205" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#ffffff" font-weight="700" text-anchor="middle">3.61×</text>
+<rect x="456" y="496.4" width="338" height="20.5" fill="#f8fafc" rx="3"/>
+<text x="463" y="509.9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" fill="#1f2328" font-weight="600">Short KV=16k (H=32)</text>
+<text x="650" y="509.9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#334155" text-anchor="end">0.145 → 0.119</text>
+<text x="725" y="509.9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#475569" font-weight="600" text-anchor="end">579.2</text>
+<rect x="735" y="498.9" width="55" height="16" fill="#a7f3d0" rx="3.5" stroke="#6ee7b7"/>
+<text x="762.5" y="509.80499999999995" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" fill="#064e3b" font-weight="700" text-anchor="middle">1.22×</text>
+<rect x="18" y="532" width="784" height="34" fill="#f8fafc" rx="6" stroke="#e2e8f0"/>
+<rect x="26" y="538" width="232" height="22" fill="#eff6ff" rx="4" stroke="#bfdbfe"/>
+<text x="142.0" y="552.045" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.7" fill="#1e40af" font-weight="700" text-anchor="middle">H=16 (q_mult=1) parity: 0.99× / 1.01× / 1.00×</text>
+<rect x="266" y="538" width="268" height="22" fill="#ecfdf5" rx="4" stroke="#a7f3d0"/>
+<text x="400.0" y="552.045" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.7" fill="#065f46" font-weight="700" text-anchor="middle">Short-KV guard: KV≤512 1.00× · KV=4k 0.95–0.98×</text>
+<rect x="542" y="538" width="252" height="22" fill="#ffffff" rx="4" stroke="#cbd5e1"/>
+<text x="668.0" y="552.045" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.7" fill="#334155" font-weight="600" text-anchor="middle">Empty-block &amp; ragged split tests: 21/21 passed</text>
+</svg>
