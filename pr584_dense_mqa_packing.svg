@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="414" viewBox="0 0 820 414" role="img" aria-label="SM120 FP8 dense MQA logits: top panel compares 2Q/3KV vs 1Q times 3 packing with 2KV stages in the same 82.6 KiB shared-memory footprint; bottom panel shows 1D split-KV skipping Q loads and barriers on empty and zero-work splits.">
+<rect x="0.5" y="0.5" width="819" height="413" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+
+<!-- Main Title -->
+<text x="22" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#1f2328" font-weight="700">SM120 FP8 dense MQA logits: 3× Q packing and empty-split skipping</text>
+
+<!-- Panel 1: Shared-memory layout -->
+<text x="22" y="70" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" font-weight="600">1. Shared memory (H = 32, D = 128): 3× KV reuse in the same 82.6 KiB</text>
+
+<!-- 99 KiB SMEM cap marker -->
+<line x1="636" y1="94" x2="636" y2="178" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="636" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#cf222e" font-weight="600" text-anchor="middle">99 KiB cap</text>
+
+<!-- Row 1: Before (2Q / 3KV) -->
+<text x="22" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e" font-weight="600">Before</text>
+<text x="22" y="131" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e">2Q / 3KV</text>
+
+<rect x="122" y="100" width="156" height="32" rx="4" fill="#2a78d6"/>
+<text x="200" y="120.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" font-weight="600" text-anchor="middle">Q × 2 (32 KiB)</text>
+
+<rect x="281" y="100" width="24" height="32" rx="4" fill="#e8a33d"/>
+<text x="293" y="120.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" font-weight="600" text-anchor="middle">W</text>
+
+<rect x="308" y="100" width="234" height="32" rx="4" fill="#dfe3e8" stroke="#8c959f"/>
+<text x="425" y="120.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328" font-weight="600" text-anchor="middle">KV × 3 stages (48 KiB)</text>
+
+<text x="652" y="120.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e" font-weight="600">4 Q rows / KV</text>
+
+<!-- Row 2: After (1Q×3 / 2KV) -->
+<text x="22" y="158" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328" font-weight="600">After</text>
+<text x="22" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e">1Q×3 / 2KV</text>
+
+<rect x="122" y="142" width="234" height="32" rx="4" fill="#2a78d6"/>
+<text x="239" y="162.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" font-weight="600" text-anchor="middle">Q packed × 3 (48 KiB)</text>
+
+<rect x="359" y="142" width="156" height="32" rx="4" fill="#dfe3e8" stroke="#8c959f"/>
+<text x="437" y="162.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328" font-weight="600" text-anchor="middle">KV × 2 (32 KiB)</text>
+
+<rect x="518" y="142" width="34" height="32" rx="4" fill="#e8a33d"/>
+<text x="535" y="162.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="middle">W+s</text>
+
+<text x="652" y="162.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#116329" font-weight="700">12 Q rows / KV (3×)</text>
+
+<!-- Panel 1 note -->
+<text x="22" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e">Placing KV right after Q keeps 1,024 B TMA swizzle alignment (+68 B total, 16.3 KiB below SM120's 99 KiB limit).</text>
+
+<line x1="22" y1="214" x2="798" y2="214" stroke="#d0d7de"/>
+
+<!-- Panel 2: Zero-work split skipping -->
+<text x="22" y="242" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" font-weight="600">2. Ragged batch (3 Q blocks × 4 KV splits): skip empty splits before loading Q</text>
+
+<!-- Group labels -->
+<text x="212" y="266" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" font-weight="600" text-anchor="middle">Block 0 (long)</text>
+<text x="444" y="266" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" font-weight="600" text-anchor="middle">Block 1 (empty)</text>
+<text x="676" y="266" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" font-weight="600" text-anchor="middle">Block 2 (short, 1 split)</text>
+
+<!-- Panel 2 Row 1: Before -->
+<text x="22" y="294" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e" font-weight="600">Before</text>
+
+<rect x="104" y="274" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="129.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 1</text>
+<rect x="159" y="274" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="184.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 2</text>
+<rect x="214" y="274" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="239.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 3</text>
+<rect x="269" y="274" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="294.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 4</text>
+
+<rect x="336" y="274" width="51" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="361.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">Q load</text>
+<rect x="391" y="274" width="51" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="416.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">Q load</text>
+<rect x="446" y="274" width="51" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="471.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">Q load</text>
+<rect x="501" y="274" width="51" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="526.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">Q load</text>
+
+<rect x="568" y="274" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="593.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 1</text>
+<rect x="623" y="274" width="51" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="648.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">Q load</text>
+<rect x="678" y="274" width="51" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="703.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">Q load</text>
+<rect x="733" y="274" width="51" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="758.5" y="293.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">Q load</text>
+
+<!-- Panel 2 Row 2: After -->
+<text x="22" y="334" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328" font-weight="600">After</text>
+
+<rect x="104" y="314" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="129.5" y="333.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 1</text>
+<rect x="159" y="314" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="184.5" y="333.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 2</text>
+<rect x="214" y="314" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="239.5" y="333.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 3</text>
+<rect x="269" y="314" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="294.5" y="333.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 4</text>
+
+<rect x="336" y="314" width="216" height="30" rx="4" fill="#f6f8fa" stroke="#afb8c1" stroke-dasharray="4,3"/>
+<text x="444" y="333.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" font-weight="600" text-anchor="middle">skipped (0 Q loads, 0 barriers)</text>
+
+<rect x="568" y="314" width="51" height="30" rx="4" fill="#1b8a5a"/>
+<text x="593.5" y="333.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">KV 1</text>
+<rect x="623" y="314" width="161" height="30" rx="4" fill="#f6f8fa" stroke="#afb8c1" stroke-dasharray="4,3"/>
+<text x="703.5" y="333.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" font-weight="600" text-anchor="middle">3 empty splits skipped</text>
+
+<!-- Legend -->
+<line x1="22" y1="362" x2="798" y2="362" stroke="#d0d7de"/>
+
+<rect x="22" y="378" width="24" height="18" rx="4" fill="#2a78d6"/>
+<text x="54" y="391.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">Q tile</text>
+
+<rect x="116" y="378" width="24" height="18" rx="4" fill="#dfe3e8" stroke="#8c959f"/>
+<text x="148" y="391.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">KV tile (hoisted in regs)</text>
+
+<rect x="314" y="378" width="24" height="18" rx="4" fill="#e8a33d"/>
+<text x="346" y="391.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">weights &amp; spans</text>
+
+<rect x="472" y="378" width="24" height="18" rx="4" fill="#1b8a5a"/>
+<text x="504" y="391.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">active split</text>
+
+<rect x="596" y="378" width="24" height="18" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="628" y="391.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">wasted Q load → skipped</text>
+</svg>
