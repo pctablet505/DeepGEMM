@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="430" viewBox="0 0 820 430" role="img" aria-label="SM120 FP8 dense MQA logits kernel improvements: panel 1 shows hoisting KV fragments once into math registers and reusing them across 3 packed Q groups; panel 2 shows shuffling epilogue logits onto lanes 0 through 15 for coalesced cache-streaming __stcs writes without 4x redundancy.">
+<rect x="0.5" y="0.5" width="819" height="429" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<defs>
+  <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#59636e"/>
+  </marker>
+  <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1b8a5a"/>
+  </marker>
+</defs>
+
+<!-- Title -->
+<text x="22" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#1f2328" font-weight="700">Inside the math warpgroup: hoisted KV fragments and coalesced __stcs stores</text>
+
+<!-- Panel 1: Hoisted KV fragments -->
+<text x="22" y="68" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" font-weight="600">1. Hoist KV fragments in registers (load once from SMEM, reuse across 3× packed Q)</text>
+
+<!-- Before row -->
+<text x="22" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e" font-weight="600">Before</text>
+<text x="22" y="121" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e">1 Q block</text>
+
+<rect x="114" y="92" width="124" height="32" rx="4" fill="#dfe3e8" stroke="#8c959f"/>
+<text x="176" y="112.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" font-weight="600" text-anchor="middle">ldmatrix KV (1×)</text>
+<line x1="242" y1="108" x2="270" y2="108" stroke="#59636e" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+
+<rect x="276" y="92" width="114" height="32" rx="4" fill="#2a78d6"/>
+<text x="333" y="112.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">MMA Q₀ (4 rows)</text>
+
+<text x="412" y="112.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e">Next Q block reloads the same KV tile from L2 / DRAM</text>
+
+<!-- After row -->
+<text x="22" y="154" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328" font-weight="600">After</text>
+<text x="22" y="169" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e">3× packed Q</text>
+
+<rect x="114" y="140" width="124" height="32" rx="4" fill="#1b8a5a"/>
+<text x="176" y="160.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">hoist a_frags (1×)</text>
+<line x1="242" y1="156" x2="270" y2="156" stroke="#1b8a5a" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+<rect x="276" y="140" width="114" height="32" rx="4" fill="#2a78d6"/>
+<text x="333" y="160.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">MMA Q₀ (4 rows)</text>
+
+<rect x="396" y="140" width="114" height="32" rx="4" fill="#2a78d6"/>
+<text x="453" y="160.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">MMA Q₁ (4 rows)</text>
+
+<rect x="516" y="140" width="114" height="32" rx="4" fill="#2a78d6"/>
+<text x="573" y="160.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">MMA Q₂ (4 rows)</text>
+
+<rect x="646" y="140" width="152" height="32" rx="4" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="722" y="160.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#116329" font-weight="700" text-anchor="middle">0 B spills · 232 regs</text>
+
+<text x="22" y="196" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#59636e">Compressed [ks, ke] spans stay in SMEM (96 B) so hoisting a_frags[kKSteps][4] fits inside SM120's 232-reg math budget.</text>
+
+<line x1="22" y1="214" x2="798" y2="214" stroke="#d0d7de"/>
+
+<!-- Panel 2: Coalesced __stcs logit stores -->
+<text x="22" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" font-weight="600">2. Epilogue store per warp (16 KV columns): eliminate 4× redundant writes &amp; L2 thrash</text>
+
+<!-- Before epilogue -->
+<text x="22" y="284" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e" font-weight="600">Before</text>
+<text x="22" y="299" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e">all 32 lanes</text>
+
+<!-- 4 duplicate lane groups t=0..3 -->
+<rect x="114" y="270" width="88" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="158" y="289.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">t=0 writes 16</text>
+<rect x="206" y="270" width="88" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="250" y="289.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">t=1 writes 16</text>
+<rect x="298" y="270" width="88" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="342" y="289.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">t=2 writes 16</text>
+<rect x="390" y="270" width="88" height="30" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="434" y="289.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#a40e26" font-weight="600" text-anchor="middle">t=3 writes 16</text>
+
+<line x1="484" y1="285" x2="514" y2="285" stroke="#59636e" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+<rect x="520" y="270" width="278" height="30" rx="4" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="659" y="289.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#633c01" font-weight="600" text-anchor="middle">64 regular stores (4× dup) → evicts KV in L2</text>
+
+<!-- After epilogue -->
+<text x="22" y="334" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328" font-weight="600">After</text>
+<text x="22" y="349" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e">lanes 0..15</text>
+
+<rect x="114" y="320" width="160" height="30" rx="4" fill="#e8a33d"/>
+<text x="194" y="339.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" font-weight="600" text-anchor="middle">__shfl_sync → lanes 0..15</text>
+<line x1="278" y1="335" x2="306" y2="335" stroke="#1b8a5a" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+<rect x="312" y="320" width="166" height="30" rx="4" fill="#1b8a5a"/>
+<text x="395" y="339.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">16 contiguous __stcs</text>
+<line x1="484" y1="335" x2="514" y2="335" stroke="#1b8a5a" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+<rect x="520" y="320" width="278" height="30" rx="4" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="659" y="339.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#116329" font-weight="700" text-anchor="middle">16 streaming stores (1×) · keeps KV in L2</text>
+
+<!-- Legend / footer -->
+<line x1="22" y1="374" x2="798" y2="374" stroke="#d0d7de"/>
+<rect x="22" y="390" width="22" height="18" rx="4" fill="#1b8a5a"/>
+<text x="52" y="403.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">reused KV / coalesced __stcs</text>
+
+<rect x="252" y="390" width="22" height="18" rx="4" fill="#2a78d6"/>
+<text x="282" y="403.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">packed Q MMA group</text>
+
+<rect x="442" y="390" width="22" height="18" rx="4" fill="#e8a33d"/>
+<text x="472" y="403.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">warp shuffle</text>
+
+<rect x="580" y="390" width="22" height="18" rx="4" fill="#ffebe9" stroke="#ff8182"/>
+<text x="610" y="403.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">eliminated 4× duplicate write</text>
+</svg>
